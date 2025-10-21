@@ -6,7 +6,7 @@ author:
   affiliation: Smith College
 - name: Caitlyn Kim
   affiliation: Smith College
-- name: Author Three
+- name: Shahrin Alfi
   affiliation: Smith College
 date: "`r format(Sys.Date(), '%B %e, %Y')`"
 editor: 
