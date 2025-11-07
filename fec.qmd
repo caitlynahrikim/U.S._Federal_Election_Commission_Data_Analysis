@@ -74,17 +74,12 @@ candidates <- candidates #includes house, prez, & senate, no funding info
 campaigns <- campaigns #has house & senate, but no cand names so need to join via cand_id, has funding info
 
 house_cand <- candidates |> filter(cand_office == "H") |> select(cand_id:cand_office_st)
-comm_funds_agg <- contributions |> group_by(cand_id) |> summarize(totalComFunds = sum(transaction_amt))
-house_cand_com_funds <- house_cand |> left_join(comm_funds_agg, by = c("cand_id" = "cand_id"))
+comm_funds_agg <- contributions |> filter(entity_tp == "PAC") |> select(transaction_amt, cand_id, tran_id) |> group_by(cand_id) |> mutate(totalPacFunds = sum(transaction_amt)) |> filter(row_number() == 1)
+house_cand_pac_funds <- house_cand |> left_join(comm_funds_agg, by = c("cand_id" = "cand_id")) |> filter(cand_pty_affiliation %in% c("DEM", "REP"))
+#look at entity_tp = PAC vs IND?
+#look at top 5 candidates with most funding from PAC for each party via stacked bar plot (include legend?)
 
-house_campaigns <- campaigns |> select(cand_id, cand_name, ttl_receipts, trans_from_auth, pol_pty_contrib, other_pol_cmte_contrib) #exploring sources of funding, is ttl_receipts the total funds/money raised per candidate?
-#exploring how cand use funding
-
-house_camp_fund <- house_cand |> left_join(house_campaigns, by = c("cand_id" = "cand_id"))
-fund_ranked <- house_camp_fund |> group_by(cand_office_st) |> arrange(desc(ttl_receipts)) |> head(10)
-#stacked bar plot showing party total funds (not ave) and color code to show top 5ish most funded per party (rest could be labeled as other - use legend)
-
-fund_ave_by_party <- house_camp_fund |> filter(cand_pty_affiliation %in% c("DEM", "REP")) |> group_by(cand_pty_affiliation) |> summarize(partyFundAve = mean(ttl_receipts, na.rm = TRUE)) #comparing total fund averages per house cand in Democratic and Republican parties
+house_cand_pac_party <- house_cand_pac_funds |> group_by(cand_pty_affiliation) |> summarize(partyPacSum = sum(totalPacFunds))
 
 ```
 
