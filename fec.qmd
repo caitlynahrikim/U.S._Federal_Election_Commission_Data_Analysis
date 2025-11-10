@@ -74,12 +74,19 @@ candidates <- candidates #includes house, prez, & senate, no funding info
 campaigns <- campaigns #has house & senate, but no cand names so need to join via cand_id, has funding info
 
 house_cand <- candidates |> filter(cand_office == "H") |> select(cand_id:cand_office_st)
+
 comm_funds_agg <- contributions |> filter(entity_tp == "PAC") |> select(transaction_amt, cand_id, tran_id) |> group_by(cand_id) |> mutate(totalPacFunds = sum(transaction_amt)) |> filter(row_number() == 1)
+
 house_cand_pac_funds <- house_cand |> left_join(comm_funds_agg, by = c("cand_id" = "cand_id")) |> filter(cand_pty_affiliation %in% c("DEM", "REP"))
 #look at entity_tp = PAC vs IND?
 #look at top 5 candidates with most funding from PAC for each party via stacked bar plot (include legend?)
 
-house_cand_pac_party <- house_cand_pac_funds |> group_by(cand_pty_affiliation) |> summarize(partyPacSum = sum(totalPacFunds))
+ggplot(house_cand_pac_funds, aes(x = cand_pty_affiliation, y = totalPacFunds)) +
+geom_col() +
+facet_wrap(~ cand_pty_affiliation) +
+labs(title = "Funds from PACS based on House Candidate Party, 2019-2020 US Election Cycle", x = "Candidate Party Affiliation", y = "Total Funds from PACs")
+
+#house_cand_pac_party <- house_cand_pac_funds |> group_by(cand_pty_affiliation) |> summarize(partyPacSum = sum(totalPacFunds))
 
 ```
 
