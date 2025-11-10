@@ -68,25 +68,34 @@ contributions
 ```{r analysis-2}
 # Group member 2 work here!
 transactions <- transactions
-expenditures <- expenditures 
-pac <- pac
+#pac <- pac
 candidates <- candidates #includes house, prez, & senate, no funding info
-campaigns <- campaigns #has house & senate, but no cand names so need to join via cand_id, has funding info
+#committees <- committees
 
-house_cand <- candidates |> filter(cand_office == "H") |> select(cand_id:cand_office_st)
+house_cand <- candidates |> filter(cand_office == "H" & cand_office_st %in% c("NY", "NJ", "PA", "DE", "MD", "VA", "WV", "DC")) |> 
+  select(cand_id:cand_office_st)
 
-comm_funds_agg <- contributions |> filter(entity_tp == "PAC") |> select(transaction_amt, cand_id, tran_id) |> group_by(cand_id) |> mutate(totalPacFunds = sum(transaction_amt)) |> filter(row_number() == 1)
+house_funds_agg <- contributions |> 
+  select(transaction_amt, cand_id) |> 
+  group_by(cand_id) |> 
+  summarize(totalFunds = sum(transaction_amt, na.rm = TRUE))
 
-house_cand_pac_funds <- house_cand |> left_join(comm_funds_agg, by = c("cand_id" = "cand_id")) |> filter(cand_pty_affiliation %in% c("DEM", "REP"))
-#look at entity_tp = PAC vs IND?
-#look at top 5 candidates with most funding from PAC for each party via stacked bar plot (include legend?)
+house_cand_funds <- house_cand |> 
+  left_join(house_funds_agg, by = c("cand_id" = "cand_id")) |> 
+  filter(cand_pty_affiliation %in% c("DEM", "REP"))
 
-ggplot(house_cand_pac_funds, aes(x = cand_pty_affiliation, y = totalPacFunds)) +
-geom_col() +
-facet_wrap(~ cand_pty_affiliation) +
-labs(title = "Funds from PACS based on House Candidate Party, 2019-2020 US Election Cycle", x = "Candidate Party Affiliation", y = "Total Funds from PACs")
+#look at top 5 candidates with most funding for each party via stacked bar plot (include legend?)
+#top_5_by_party <- house_cand_funds |> 
+#  group_by(cand_pty_affiliation) |> 
+#  arrange(desc(totalFunds)) |> 
+#  slice(1:5) |>
+#  pull()
 
-#house_cand_pac_party <- house_cand_pac_funds |> group_by(cand_pty_affiliation) |> summarize(partyPacSum = sum(totalPacFunds))
+ggplot(house_cand_funds, aes(x = cand_pty_affiliation, y = totalFunds)) +
+  geom_bar(position = "stack", stat = "identity") +
+  labs(title = "Total Funds of Mid-Atlantic House Candidates Affiliated with Democratic and Republican Parties, 2019-2020 US Election Cycle", x = "Candidate Party Affiliation", y = "Total Funds ($)", fill = "Candidate") +
+  theme_minimal() +
+  scale_y_continuous(labels = scales::dollar)
 
 ```
 
