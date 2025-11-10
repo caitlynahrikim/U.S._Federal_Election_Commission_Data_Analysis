@@ -44,25 +44,25 @@ contributions
 
 ```{r analysis-1}
 # Group member 1 work here!
+candidates <- candidates 
+campaigns <- campaigns 
+states <- states
+campaign_info <- campaigns |>
+  left_join(candidates, by = "cand_id", suffix = c("_camp", "_cand")) |>
+  left_join(states, by = c("cand_office_st_camp" = "state")) |>
+  select(cand_id, cand_name = cand_name_camp, cand_office,cand_pty = cand_pty_affiliation_cand, cand_st = cand_office_st_camp, ttl_disb, ttl_receipts, state_region, state_division) |>
+  filter(cand_pty == "DEM" | cand_pty == "REP", cand_office == "H") 
 
+ total_spending <- campaign_info |> 
+  group_by(state_division, cand_pty) |>
+  summarize(total_spent = sum(ttl_receipts, na.rm = TRUE), n_candidates = n()) 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ggplot(total_spending, aes(x = state_division, y = total_spent, fill = n_candidates)) + 
+  geom_col() + 
+  coord_flip() +
+  facet_wrap(~cand_pty) +
+   scale_y_continuous(labels = scales::label_dollar(scale = 1e-6, suffix = "M")) +
+   labs(x = "US Division", y = "Total Spent in $",fill = "Number of Candidates")
 ```
 
 ```{r analysis-2}
