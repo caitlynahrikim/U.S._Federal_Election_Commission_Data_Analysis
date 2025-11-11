@@ -72,7 +72,7 @@ transactions <- transactions
 candidates <- candidates #includes house, prez, & senate, no funding info
 #committees <- committees
 
-house_cand <- candidates |> filter(cand_office == "H" & cand_office_st %in% c("NY", "NJ", "PA", "DE", "MD", "VA", "WV", "DC")) |> 
+house_cand <- candidates |> filter(cand_office == "H" & cand_office_st %in% c("NY", "NJ", "PA")) |> 
   select(cand_id:cand_office_st)
 
 house_funds_agg <- contributions |> 
