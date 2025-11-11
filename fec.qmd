@@ -89,7 +89,7 @@ top_5_by_party <- house_cand_funds |>
   arrange(desc(totalFunds)) |> 
   slice(1:5)
 
-ggplot(top_5_by_party, aes(x = cand_name, y = totalFunds)) +
+ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds)) +
   geom_col() +
   coord_flip() +
   labs(title = "Top 5 Funded Mid-Atlantic House Candidates by Democratic and Republican Parties, 2019-2020 US Election Cycle", x = "House Candidate Name", y = "Total Funds ($)") +
