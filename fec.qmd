@@ -84,17 +84,16 @@ house_cand_funds <- house_cand |>
   left_join(house_funds_agg, by = c("cand_id" = "cand_id")) |> 
   filter(cand_pty_affiliation %in% c("DEM", "REP"))
 
-#look at top 5 candidates with most funding for each party via stacked bar plot (include legend?)
-#top_5_by_party <- house_cand_funds |> 
-#  group_by(cand_pty_affiliation) |> 
-#  arrange(desc(totalFunds)) |> 
-#  slice(1:5) |>
-#  pull()
+top_5_by_party <- house_cand_funds |> 
+  group_by(cand_pty_affiliation) |> 
+  arrange(desc(totalFunds)) |> 
+  slice(1:5)
 
-ggplot(house_cand_funds, aes(x = cand_pty_affiliation, y = totalFunds)) +
-  geom_bar(position = "stack", stat = "identity") +
-  labs(title = "Total Funds of Mid-Atlantic House Candidates Affiliated with Democratic and Republican Parties, 2019-2020 US Election Cycle", x = "Candidate Party Affiliation", y = "Total Funds ($)", fill = "Candidate") +
-  theme_minimal() +
+ggplot(top_5_by_party, aes(x = cand_name, y = totalFunds)) +
+  geom_col() +
+  coord_flip() +
+  labs(title = "Top 5 Funded Mid-Atlantic House Candidates by Democratic and Republican Parties, 2019-2020 US Election Cycle", x = "House Candidate Name", y = "Total Funds ($)") +
+  facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
   scale_y_continuous(labels = scales::dollar)
 
 ```
