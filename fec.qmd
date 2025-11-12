@@ -67,10 +67,8 @@ contributions
 
 ```{r analysis-2}
 # Group member 2 work here!
-transactions <- transactions
-#pac <- pac
-candidates <- candidates #includes house, prez, & senate, no funding info
-#committees <- committees
+#transactions <- read_all_transactions()
+candidates <- candidates
 
 house_cand <- candidates |> filter(cand_office == "H" & cand_office_st %in% c("NY", "NJ", "PA")) |> 
   select(cand_id:cand_office_st)
@@ -89,11 +87,12 @@ top_5_by_party <- house_cand_funds |>
   arrange(desc(totalFunds)) |> 
   slice(1:5)
 
-ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds)) +
+ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds, fill = cand_office_st)) +
   geom_col() +
   coord_flip() +
   theme_minimal() +
-  labs(title = "Top 5 Funded Mid-Atlantic House Candidates by Democratic and Republican Parties, 2019-2020 US Election Cycle", x = "House Candidate Name", y = "Total Funds ($)") +
+  labs(title = "FEC 20 Top 5 Funded House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", x = "House Candidate Name", y = "Total Funds ($)", fill = "Candidate's State", caption = str_wrap("The data was filtered to House Candidates, then those representing Democratic or Republican parties, and then those representing the Mid-Atlantic states New Jersey, New York, and Pennsylvania.")) +
+  theme(plot.caption = element_text(hjust = 0.5)) +
   facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
   scale_y_continuous(labels = scales::dollar)
 
