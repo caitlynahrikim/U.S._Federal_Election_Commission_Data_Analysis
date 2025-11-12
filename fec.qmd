@@ -66,49 +66,77 @@ contributions
 ```
 
 ```{r analysis-2}
-# Group member 2 work here!
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ```
+
+
 
 ```{r analysis-3}
 # Group member 3 work here!
 
+#results_house <- results_house
+#contributions <- contributions
+#campaigns <- campaigns
+#states <- states
+#candidates <- candidates
 
+# Narrowing down to mid atlantic data ONLY and including candidate ids, outcome (conditions), party info
+midatlantic_houseresults <- campaigns |>
+  filter(cand_pty_affiliation %in% c("DEM", "REP")) |>
+  left_join(results_house, by = "cand_id") |>
+  left_join(states, by = "state") |>
+  filter(
+    state_division == "Middle Atlantic") |>
+  
+  mutate(
+    party = cand_pty_affiliation,
+    outcome = if_else(won == TRUE, "Won", "Lost")) |>
+  
+  select(cand_id, cand_name, state, party, outcome)
 
+#Seeking data only for "H" office in the mid-atlantic states
+house_cand <- candidates |>
+  filter(cand_office =="H", cand_office_st %in% c("NY", "NJ", "PA")) |>
+  select(cand_id, cand_name, cand_pty_affiliation, cand_office_st)
 
+house_funds <- contributions |> 
+  select (cand_id, transaction_amt) |> 
+  group_by(cand_id) |> 
+  summarize(totalFunds = sum(transaction_amt, na.rm = TRUE), .groups = "drop")
 
+top_5_by_party <- house_cand |> 
+  left_join(house_funds, by = "cand_id") |>
+  filter(cand_pty_affiliation %in% c("DEM", "REP")) |>
+  group_by(cand_pty_affiliation) |>
+  arrange(desc(totalFunds), .by_group = TRUE) |>
+  slice(1:5) |>
+  ungroup()
 
+top5_ids <- top_5_by_party |> pull(cand_id)
 
+midatlantic_top5_amt_received <- midatlantic_houseresults |> 
+  left_join((house_funds), by = "cand_id") |>
+  filter(cand_id %in% top5_ids, !is.na(totalFunds)) |>
+  group_by(party, cand_name, outcome) |>
+  summarize(money_received = max(totalFunds), .groups = "drop")
 
-
-
-
-
-
-
-
-
-
-
-
+#Graph plot here
+ggplot(midatlantic_top5_amt_received,
+       aes(x = reorder(cand_name, money_received),
+           y = money_received, fill = outcome)) +
+  geom_col() +
+  coord_flip() +
+  facet_wrap("party", scales = "free_y") +
+  scale_y_continuous(labels = scales::label_dollar(scale = 0.000001, suffix = "M")) +
+  labs(
+    title = "Campaign Funds Received and Election Outcomes",
+    subtitle = "2020 House Elections from the Mid-Atlantic Region (NY, NJ, PA)",
+    x = "Candidates",
+    y = "Amount Received in Millions of Dollars (USD)",
+    fill = "Outcomes",
+    caption = "The graph displays the top 5 candidates of each party who had reportedly receieved the most money to use towards their campaign."
+  ) +
+  theme_minimal(base_size = 10)
 ```
 
 # Blog post
