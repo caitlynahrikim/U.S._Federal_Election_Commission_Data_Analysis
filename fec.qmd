@@ -92,6 +92,7 @@ top_5_by_party <- house_cand_funds |>
 ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds)) +
   geom_col() +
   coord_flip() +
+  theme_minimal() +
   labs(title = "Top 5 Funded Mid-Atlantic House Candidates by Democratic and Republican Parties, 2019-2020 US Election Cycle", x = "House Candidate Name", y = "Total Funds ($)") +
   facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
   scale_y_continuous(labels = scales::dollar)
