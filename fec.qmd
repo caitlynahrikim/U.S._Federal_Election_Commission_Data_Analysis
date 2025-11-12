@@ -50,31 +50,55 @@ states <- states
 campaign_info <- campaigns |>
   left_join(candidates, by = "cand_id", suffix = c("_camp", "_cand")) |>
   left_join(states, by = c("cand_office_st_camp" = "state")) |>
-  select(cand_id, cand_name = cand_name_camp, cand_office, cand_pty = cand_pty_affiliation_cand, cand_st = cand_office_st_camp, ttl_disb, ttl_receipts, state_region, state_division) |>
+  select(cand_id, cand_name = cand_name_camp, cand_office,cand_pty = cand_pty_affiliation_cand, cand_st = cand_office_st_camp, ttl_disb, ttl_receipts, state_region, state_division) |>
   filter((cand_pty == "DEM" | cand_pty == "REP") & cand_office == "H" & state_division == "Middle Atlantic") 
 
  total_spending <- campaign_info |> 
   group_by(cand_st, cand_pty) |>
-  summarize(total_spent = sum(ttl_receipts), 
-            n_candidates = n()) 
+  summarize(total_spent = sum(ttl_disb, na.rm = TRUE), n_candidates = n()) 
 
 ggplot(total_spending, aes(x = cand_st, y = total_spent, fill = n_candidates)) + 
   geom_col() + 
+  theme_minimal() + 
   coord_flip() +
-  scale_fill_distiller(palette = "Reds", trans = "reverse") + 
-  theme_minimal() +
+  scale_fill_distiller(palette = "Reds", trans = "reverse") +
   facet_wrap(~cand_pty, scales = "free_y") +
    scale_y_continuous(labels = scales::label_dollar(scale = 1e-6, suffix = "M")) +
-   labs(title = "FEC 20 House of Representative Candidates, Middle Atlantic Division, 2020 U.S. Election", 
-        x = "Middle Atlantic Division States", 
-        y = "Total Amount Candidates Recieved in $",
-        fill = "Number of Candidates", 
-        caption = str_wrap("These bar plots show the sum of the total amount of funds received by Democratic and Republican party candidates for the House in Pennsylvania, New York, and New Jersey."))
+   labs(x = "Middle Atlantic Division", 
+        y = "Total Spent in $",
+        fill = "Number of Candidates")
 ```
 
 ```{r analysis-2}
 # Group member 2 work here!
+transactions <- transactions
+#pac <- pac
+candidates <- candidates #includes house, prez, & senate, no funding info
+#committees <- committees
 
+house_cand <- candidates |> filter(cand_office == "H" & cand_office_st %in% c("NY", "NJ", "PA")) |> 
+  select(cand_id:cand_office_st)
+
+house_funds_agg <- contributions |> 
+  select(transaction_amt, cand_id) |> 
+  group_by(cand_id) |> 
+  summarize(totalFunds = sum(transaction_amt, na.rm = TRUE))
+
+house_cand_funds <- house_cand |> 
+  left_join(house_funds_agg, by = c("cand_id" = "cand_id")) |> 
+  filter(cand_pty_affiliation %in% c("DEM", "REP"))
+
+top_5_by_party <- house_cand_funds |> 
+  group_by(cand_pty_affiliation) |> 
+  arrange(desc(totalFunds)) |> 
+  slice(1:5)
+
+ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds)) +
+  geom_col() +
+  coord_flip() +
+  labs(title = "Top 5 Funded Mid-Atlantic House Candidates by Democratic and Republican Parties, 2019-2020 US Election Cycle", x = "House Candidate Name", y = "Total Funds ($)") +
+  facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
+  scale_y_continuous(labels = scales::dollar)
 
 
 
