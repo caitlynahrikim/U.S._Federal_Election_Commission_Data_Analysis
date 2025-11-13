@@ -91,7 +91,7 @@ ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds, f
   geom_col() +
   coord_flip() +
   theme_minimal() +
-  labs(title = "FEC 20 Top 5 Funded House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", x = "House Candidate Name", y = "Total Funds ($)", fill = "Candidate's State", caption = str_wrap("The data was filtered to House Candidates, then those representing Democratic or Republican parties, and then those representing the Mid-Atlantic states New Jersey, New York, and Pennsylvania.")) +
+  labs(title = "FEC 20 Top 5 Funded House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", x = "Candidates", y = "Total Funds Received in Millions of Dollars (USD)", fill = "Candidate's State", caption = str_wrap("The column plots display the top 5 candidates of each party who had received the most funds which was calculated by summing all transaction amounts reported in the FEC20 package. This data was filtered to House candidates, then those representing Democratic or Republican parties, and then those representing the Mid-Atlantic states New Jersey, New York, and Pennsylvania.")) +
   theme(plot.caption = element_text(hjust = 0.5)) +
   facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
   scale_y_continuous(labels = scales::dollar)
