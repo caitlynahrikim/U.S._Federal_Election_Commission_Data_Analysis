@@ -2,7 +2,7 @@
 title: "SDS 192 Mini-Project 2 Contributions"
 subtitle: "SDS 192"
 author: 
-- name: Author One
+- name: Nazifa Ahmed 
   affiliation: Smith College
 - name: Author Two
   affiliation: Smith College
@@ -22,9 +22,9 @@ output:
 ---
 
 
-# Group Member 1: NAME
+# Group Member 1: Nazifa
 
-Fill response here...
+Created the data frames and the plots for the first two plots, analyzed those plots in the blog post, assisted with the conclusion, and helped other members with their work. 
 
 # Group Member 2: NAME
 
