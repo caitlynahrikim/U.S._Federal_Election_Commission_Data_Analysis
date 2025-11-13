@@ -24,6 +24,12 @@ output:
 ```{r setup}
 library(tidyverse)
 library(fec20)
+
+results_house <- results_house
+campaigns <- campaigns
+states <- states
+candidates <- candidates
+transactions <- read_all_transactions()
 ```
 
 ```{r helper-chunk}
@@ -45,41 +51,82 @@ contributions
 ```{r analysis-1}
 # Group member 1 work here!
 
+contributions_filtered <- 
+  contributions|>
+  select(cand_id, transaction_amt)
 
+campaign_info <- campaigns |>
+  left_join(candidates, by = "cand_id", suffix = c("_camp", "_cand")) |>
+  left_join(states, by = c("cand_office_st_camp" = "state")) |>
+  left_join(contributions_filtered, by = "cand_id") |>
+  select(cand_id, cand_office, cand_pty = cand_pty_affiliation_cand, cand_st = cand_office_st_camp, state_division, transaction_amt) |>
+  filter((cand_pty == "DEM" | cand_pty == "REP") & cand_office == "H" & state_division == "Middle Atlantic")  
 
+ total_funds <- campaign_info |> 
+  group_by(cand_st, cand_pty) |>
+  summarize(total_funds = sum(transaction_amt, na.rm = TRUE)) 
+ 
+ ggplot(total_funds, aes(x = cand_st, y = total_funds)) + 
+  geom_col() + 
+  theme_minimal() + 
+  facet_wrap(~cand_pty) +
+   scale_y_continuous(labels = scales::label_dollar(scale = 1e-6, suffix = "M")) +
+   labs(title = "FEC 20 Total Funds for House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", 
+        x = "Mid-Atlantic States", 
+        y = "Total Funds Received (Millions of Dollars)",
+        caption = str_wrap("This column plot represents the total funds received by all candidates in the Mid-Atlantic states. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) +
+   theme(plot.caption = element_text(hjust = 0.5))
+ 
+ n_candidates <- campaign_info |>
+   group_by(cand_st, cand_pty) |>
+   summarize(n_candidates = n_distinct(cand_id))
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ggplot(n_candidates, aes(x = cand_st, y = n_candidates)) + 
+  geom_col() + 
+  theme_minimal() + 
+  facet_wrap(~cand_pty) +
+   labs(title = "FEC 20 Total House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", 
+        x = "Mid-Atlantic States", 
+        y = "Number of Candidates",
+        caption = str_wrap("This column plot represents the number of candidates per state for each party. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) +
+  theme(plot.caption = element_text(hjust = 0.5))
 ```
 
 ```{r analysis-2}
 
-```
+# Group member 2 work here!
+
+house_cand <- candidates |> filter(cand_office == "H" & cand_office_st %in% c("NY", "NJ", "PA")) |> 
+  select(cand_id:cand_office_st)
+
+house_funds_agg <- contributions |> 
+  select(transaction_amt, cand_id) |> 
+  group_by(cand_id) |> 
+  summarize(totalFunds = sum(transaction_amt, na.rm = TRUE))
+
+house_cand_funds <- house_cand |> 
+  left_join(house_funds_agg, by = c("cand_id" = "cand_id")) |> 
+  filter(cand_pty_affiliation %in% c("DEM", "REP"))
+
+top_5_by_party <- house_cand_funds |> 
+  group_by(cand_pty_affiliation) |> 
+  arrange(desc(totalFunds)) |> 
+  slice(1:5)
+
+ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds, fill = cand_office_st)) +
+  geom_col() +
+  coord_flip() +
+  theme_minimal() +
+  labs(title = "FEC 20 Top 5 Funded House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", x = "Candidates", y = "Total Funds Received in Millions of Dollars (USD)", fill = "Candidate's State", caption = str_wrap("The column plot displays the top 5 candidates of each party who had received the most funds which was calculated by summing all transaction amounts reported in the FEC20 package. This data was filtered to House candidates, then those representing Democratic or Republican parties, and then those representing the Mid-Atlantic states New Jersey, New York, and Pennsylvania.")) +
+  theme(plot.caption = element_text(hjust = 0.5)) +
+  facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
+  scale_y_continuous(labels = scales::dollar)
 
 
 
 ```{r analysis-3}
 # Group member 3 work here!
  
-#results_house <- results_house
-#contributions <- contributions
-#campaigns <- campaigns
-#states <- states
-#candidates <- candidates
-
 # Narrowing down to mid atlantic data ONLY and including candidate ids, outcome (conditions), party info
 midatlantic_houseresults <- campaigns |>
   filter(cand_pty_affiliation %in% c("DEM", "REP")) |>
