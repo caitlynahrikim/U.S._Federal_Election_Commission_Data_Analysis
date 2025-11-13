@@ -2,11 +2,11 @@
 title: "SDS 192 Mini-Project 2"
 subtitle: "SDS 192"
 author: 
-- name: Author One
+- name: Nazifa Ahmed
   affiliation: Smith College
-- name: Author Two
+- name: Caitlyn Kim
   affiliation: Smith College
-- name: Author Three
+- name: Shahrin Alfi
   affiliation: Smith College
 date: "`r format(Sys.Date(), '%B %e, %Y')`"
 editor: 
@@ -24,6 +24,12 @@ output:
 ```{r setup}
 library(tidyverse)
 library(fec20)
+
+results_house <- results_house
+campaigns <- campaigns
+states <- states
+candidates <- candidates
+transactions <- read_all_transactions()
 ```
 
 ```{r helper-chunk}
@@ -45,72 +51,147 @@ contributions
 ```{r analysis-1}
 # Group member 1 work here!
 
+contributions_filtered <- 
+  contributions|>
+  select(cand_id, transaction_amt)
 
+campaign_info <- campaigns |>
+  left_join(candidates, by = "cand_id", suffix = c("_camp", "_cand")) |>
+  left_join(states, by = c("cand_office_st_camp" = "state")) |>
+  left_join(contributions_filtered, by = "cand_id") |>
+  select(cand_id, cand_office, cand_pty = cand_pty_affiliation_cand, cand_st = cand_office_st_camp, state_division, transaction_amt) |>
+  filter((cand_pty == "DEM" | cand_pty == "REP") & cand_office == "H" & state_division == "Middle Atlantic")  
 
+ total_funds <- campaign_info |> 
+  group_by(cand_st, cand_pty) |>
+  summarize(total_funds = sum(transaction_amt, na.rm = TRUE)) 
+ 
+ ggplot(total_funds, aes(x = cand_st, y = total_funds)) + 
+  geom_col() + 
+  theme_minimal() + 
+  facet_wrap(~cand_pty) +
+   scale_y_continuous(labels = scales::label_dollar(scale = 1e-6, suffix = "M")) +
+   labs(title = "FEC 20 Total Funds for House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", 
+        x = "Mid-Atlantic States", 
+        y = "Total Funds Received (Millions of Dollars)",
+        caption = str_wrap("This column plot represents the total funds received by all candidates in the Mid-Atlantic states. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) +
+   theme(plot.caption = element_text(hjust = 0.5))
+ 
+ n_candidates <- campaign_info |>
+   group_by(cand_st, cand_pty) |>
+   summarize(n_candidates = n_distinct(cand_id))
+```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```{r analysis-1 Plot 2}
+ggplot(n_candidates, aes(x = cand_st, y = n_candidates)) + 
+  geom_col() + 
+  theme_minimal() + 
+  facet_wrap(~cand_pty) +
+   labs(title = "FEC 20 Total House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", 
+        x = "Mid-Atlantic States", 
+        y = "Number of Candidates",
+        caption = str_wrap("This column plot represents the number of candidates per state for each party. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) +
+  theme(plot.caption = element_text(hjust = 0.5))
 ```
 
 ```{r analysis-2}
+
 # Group member 2 work here!
 
+house_cand <- candidates |> filter(cand_office == "H" & cand_office_st %in% c("NY", "NJ", "PA")) |> 
+  select(cand_id:cand_office_st)
 
+house_funds_agg <- contributions |> 
+  select(transaction_amt, cand_id) |> 
+  group_by(cand_id) |> 
+  summarize(totalFunds = sum(transaction_amt, na.rm = TRUE))
 
+house_cand_funds <- house_cand |> 
+  left_join(house_funds_agg, by = c("cand_id" = "cand_id")) |> 
+  filter(cand_pty_affiliation %in% c("DEM", "REP"))
 
+top_5_by_party <- house_cand_funds |> 
+  group_by(cand_pty_affiliation) |> 
+  arrange(desc(totalFunds)) |> 
+  slice(1:5)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds, fill = cand_office_st)) +
+  geom_col() +
+  coord_flip() +
+  theme_minimal() +
+  labs(title = "FEC 20 Top 5 Funded House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", x = "Candidates", y = "Total Funds Received in Millions of Dollars (USD)", fill = "Candidate's State", caption = str_wrap("The column plot displays the top 5 candidates of each party who had received the most funds which was calculated by summing all transaction amounts reported in the FEC20 package. This data was filtered to House candidates, then those representing Democratic or Republican parties, and then those representing the Mid-Atlantic states New Jersey, New York, and Pennsylvania.")) +
+  theme(plot.caption = element_text(hjust = 0.5)) +
+  facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
+  scale_y_continuous(labels = scales::dollar)
 ```
 
 ```{r analysis-3}
 # Group member 3 work here!
+ 
+# Narrowing down to mid atlantic data ONLY and including candidate ids, outcome (conditions), party info
+midatlantic_houseresults <- campaigns |>
+  filter(cand_pty_affiliation %in% c("DEM", "REP")) |>
+  left_join(results_house, by = "cand_id") |>
+  left_join(states, by = "state") |>
+  filter(
+    state_division == "Middle Atlantic") |>
+  
+  mutate(
+    party = cand_pty_affiliation,
+    outcome = if_else(won == TRUE, "Won", "Lost")) |>
+  
+  select(cand_id, cand_name, state, party, outcome)
 
+#Seeking data only for "H" office in the mid-atlantic states
+house_cand <- candidates |>
+  filter(cand_office =="H", cand_office_st %in% c("NY", "NJ", "PA")) |>
+  select(cand_id, cand_name, cand_pty_affiliation, cand_office_st)
 
+house_funds <- contributions |> 
+  select (cand_id, transaction_amt) |> 
+  group_by(cand_id) |> 
+  summarize(totalFunds = sum(transaction_amt, na.rm = TRUE), .groups = "drop")
 
+top_5_by_party <- house_cand |> 
+  left_join(house_funds, by = "cand_id") |>
+  filter(cand_pty_affiliation %in% c("DEM", "REP")) |>
+  group_by(cand_pty_affiliation) |>
+  arrange(desc(totalFunds), .by_group = TRUE) |>
+  slice(1:5) |>
+  ungroup()
 
+top5_ids <- top_5_by_party |> pull(cand_id)
 
+midatlantic_top5_amt_received <- midatlantic_houseresults |> 
+  left_join((house_funds), by = "cand_id") |>
+  filter(cand_id %in% top5_ids, !is.na(totalFunds)) |>
+  group_by(party, cand_name, outcome) |>
+  summarize(money_received = max(totalFunds), .groups = "drop")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+#Plot 3 here
+ggplot(midatlantic_top5_amt_received,
+       aes(x = reorder(cand_name, money_received),
+           y = money_received, fill = outcome)) +
+  geom_col() +
+  coord_flip() +
+  facet_wrap("party", scales = "free_y") +
+  scale_y_continuous(labels = scales::label_dollar(scale = 0.000001, suffix = "M")) +
+  labs(
+    title = "FEC 20 Top 5 Funded House Candidates and Election Outcomes, Mid-Atlantic Division, 2019-2020 US Election Cycle",
+    x = "Candidates",
+    y = "Total Funds Received in Millions of Dollars (USD)",
+    fill = "Outcomes",
+    caption = str_wrap("The column plot displays the top 5 candidates of each party who received the most funds calculated by summing all transaction amounts reported in the FEC20 package. The plot was filtered to display the House of Representative candidates who are affiliated with the Democratic or Republican party and ran for one of the Middle Atlantic division states (NY, NJ, PA) of the United States.")
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    plot.caption = element_text(hjust = 0.5)
+  )
 ```
 
 # Blog post
+For this project, we analyzed federal campaign finance data from the FEC20 package which compiles information on Senate, House, and Presidential candidates as well as committees, contributions, and election outcomes from the 2019 - 2020 election cycle in the United States. Our purpose was to explore the influence of funding and the candidates’ likelihood of winning the race by asking ourselves: which House candidates in the Middle Atlantic division received the most campaign funding and what was the election outcome? We narrowed down our data to look at the House of Representative candidates affiliated with Democratic and Republican parties who ran in the Middle Atlantic division (New York, New Jersey, and Pennsylvania) to analyze the trends. 
 
-Compose your blog post here...
+First, we created two plots to give us context about the Mid-Atlantic division. The first plot visualizes the total funds received by House candidates in each party for all of the states. This shows in NY Democrats received over $60 million whereas Republicans only received a little over $40 million. In NJ and PA, the funds are similar since both Democrats and Republicans are near the $20 million mark. To understand this data more accurately, the second plot visualizes how many candidates are in each state. This shows in NY Democrats have over 75 candidates whereas Republicans have less than 50. In NJ, Democrats have slightly more candidates and Republicans have a little less than 25 candidates. In PA, both parties have more than 25 candidates with Republicans slightly in the lead. Thus, the two plots correlate in terms of funds and candidates. Historically, NY has more House seats and is considered “blue” which may be the reason for the large gap between the parties. However, PA is considered a swing state suggesting more competition between the two parties, implying similar investment strategies to match each other’s funding efforts. Diving deeper, the third plot visualizes the top five House candidates distributed by total funds per party for the Mid-Atlantic division. All candidates received over $5 million in funding from committees. The most funded Democratic candidate was Anthony Brindisi (NY) who received over $12 million whereas the most funded Republican candidate, Claudia Tenney (NY), received over $8 million. This disparity in financial support between the parties is further shown by the fact that 3 out of the 5 Democratic candidates had more funding than all 5 Republican candidates. Interestingly, 4 out of the 5 Democrats and 3 out of the 5 Republicans represented NY, indicating some of the most expensive House election races in the Mid-Atlantic division were focused on NY. Building on the previous plot, the fourth plot examines the top five funded candidates in comparison to their election outcomes. The results show that the Democratic candidates had received the most funding yet lost in comparison to their Republican counterparts despite Democratic candidates having higher overall funding totals. When we compare this data to how NY and NJ are primarily Democratic and Pennsylvania is a swing state, these results may show that other factors like low voter turnout and campaigning strategies might weigh more than having financial advantages.
+
+Looking at all our plots, we can see that the funding and amount of House candidates are more related to the influence a party has in each state, Democratic candidates received more funding over Republican candidates in the Mid-Atlantic. However, that did not correlate to success since all five of the top funded Republicans won and the top five funded Democrats lost. While we were able to relate funding to results, an ethical concern we noticed was that the data set does not consider any of the issues or political values candidates may have run on while campaigning. It assumes that results are based on finances since it was designed to showcase transactions across candidates from committees, PACs, etc. As a result, the people living in the states the candidates represent are being excluded from the data since it is only being collected from the candidates' side. Therefore, we are not able to see how certain social or ethnic groups may have reacted to candidates or the values that they held when voting. 
