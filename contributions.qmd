@@ -24,7 +24,7 @@ output:
 
 # Group Member 1: Nazifa
 
-Created the data frames and the plots for the first two plots, analyzed those plots, and helped other members with their work. 
+Created the data frames and the plots for the first two plots, analyzed those plots in the blog post, assisted with the conclusion, and helped other members with their work. 
 
 # Group Member 2: NAME
 
