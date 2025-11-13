@@ -30,6 +30,6 @@ Created the data frames and the plots for the first two plots, analyzed those pl
 
 I created the third column plot (comparing top 5 most funded House candidates per party), the corresponding plot analysis, and helped revise the blog post.
 
-# Group Member 3: NAME
+# Group Member 3: Shahrin
 
-Fill response here...
+For this project, I worked on Plot 4, wrote the introduction for the blog post, and my analysis on the findings of Plot 4. 
