@@ -81,8 +81,8 @@ campaign_info <- campaigns |>
    group_by(cand_st, cand_pty) |>
    summarize(n_candidates = n_distinct(cand_id))
 ```
- 
-```{Plot 2}
+
+```{r analysis-1 Plot 2}
 ggplot(n_candidates, aes(x = cand_st, y = n_candidates)) + 
   geom_col() + 
   theme_minimal() + 
@@ -124,7 +124,6 @@ ggplot(top_5_by_party, aes(x = reorder(cand_name, totalFunds), y = totalFunds, f
   facet_wrap(~ cand_pty_affiliation, scales = "free_y") +
   scale_y_continuous(labels = scales::dollar)
 ```
-
 
 ```{r analysis-3}
 # Group member 3 work here!
