@@ -6,7 +6,7 @@ author:
   affiliation: Smith College
 - name: Caitlyn Kim
   affiliation: Smith College
-- name: Author Three
+- name: Shahrin Alfi
   affiliation: Smith College
 date: "`r format(Sys.Date(), '%B %e, %Y')`"
 source:
@@ -22,7 +22,7 @@ output:
 ---
 
 
-# Group Member 1: Nazifa
+# Group Member 1: Nazifa Ahmed
 
 Created the data frames and the plots for the first two plots, analyzed those plots in the blog post, assisted with the conclusion, and helped other members with their work. 
 
@@ -30,6 +30,6 @@ Created the data frames and the plots for the first two plots, analyzed those pl
 
 I created the third column plot (comparing top 5 most funded House candidates per party), the corresponding plot analysis, and helped revise the blog post.
 
-# Group Member 3: Shahrin
+# Group Member 3: Shahrin Alfi
 
 For this project, I worked on Plot 4, wrote the introduction for the blog post, and my analysis on the findings of Plot 4. 
