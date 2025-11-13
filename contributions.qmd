@@ -4,7 +4,7 @@ subtitle: "SDS 192"
 author: 
 - name: Nazifa Ahmed 
   affiliation: Smith College
-- name: Author Two
+- name: Caitlyn Kim
   affiliation: Smith College
 - name: Author Three
   affiliation: Smith College
@@ -26,9 +26,9 @@ output:
 
 Created the data frames and the plots for the first two plots, analyzed those plots in the blog post, assisted with the conclusion, and helped other members with their work. 
 
-# Group Member 2: NAME
+# Group Member 2: Caitlyn Kim
 
-Fill response here...
+I created the third column plot (comparing top 5 most funded House candidates per party), the corresponding plot analysis, and helped revise the blog post.
 
 # Group Member 3: NAME
 
