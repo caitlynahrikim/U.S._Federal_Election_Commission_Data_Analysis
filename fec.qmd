@@ -120,7 +120,7 @@ midatlantic_top5_amt_received <- midatlantic_houseresults |>
   group_by(party, cand_name, outcome) |>
   summarize(money_received = max(totalFunds), .groups = "drop")
 
-#Graph plot here
+#Plot 3 here
 ggplot(midatlantic_top5_amt_received,
        aes(x = reorder(cand_name, money_received),
            y = money_received, fill = outcome)) +
@@ -129,14 +129,16 @@ ggplot(midatlantic_top5_amt_received,
   facet_wrap("party", scales = "free_y") +
   scale_y_continuous(labels = scales::label_dollar(scale = 0.000001, suffix = "M")) +
   labs(
-    title = "Campaign Funds Received and Election Outcomes",
-    subtitle = "2020 House Elections from the Mid-Atlantic Region (NY, NJ, PA)",
+    title = "FEC 20 Top 5 Funded House Candidates and Election Outcomes, Mid-Atlantic Division, 2019-2020 US Election Cycle",
     x = "Candidates",
-    y = "Amount Received in Millions of Dollars (USD)",
+    y = "Total Funds Received in Millions of Dollars (USD)",
     fill = "Outcomes",
-    caption = "The graph displays the top 5 candidates of each party who had reportedly receieved the most money to use towards their campaign."
+    caption = str_wrap("The column plot displays the top 5 candidates of each party who received the most funds calculated by summing all transaction amounts reported in the FEC20 package. The plot was filtered to display the House of Representative candidates who are affiliated with the Democratic or Republican party and ran for one of the Middle Atlantic division states (NY, NJ, PA) of the United States.")
   ) +
-  theme_minimal(base_size = 10)
+  theme_minimal(base_size = 10) +
+  theme(
+    plot.caption = element_text(hjust = 0.5)
+  )
 ```
 
 # Blog post
