@@ -59,19 +59,20 @@ campaign_info <- campaigns |>
   select(cand_id, cand_office, cand_pty = cand_pty_affiliation_cand, cand_st = cand_office_st_camp, state_division, transaction_amt) |>
   filter((cand_pty == "DEM" | cand_pty == "REP") & cand_office == "H" & state_division == "Middle Atlantic")  
 
- funds <- campaign_info |> 
+ total_funds <- campaign_info |> 
   group_by(cand_st, cand_pty) |>
-  summarize(total_fund = sum(transaction_amt, na.rm = TRUE)) 
+  summarize(total_funds = sum(transaction_amt, na.rm = TRUE)) 
  
- ggplot(funds, aes(x = cand_st, y = total_fund)) + 
+ ggplot(total_funds, aes(x = cand_st, y = total_funds)) + 
   geom_col() + 
   theme_minimal() + 
   facet_wrap(~cand_pty) +
    scale_y_continuous(labels = scales::label_dollar(scale = 1e-6, suffix = "M")) +
    labs(title = "FEC 20 Total Funds for House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", 
-        x = "Mid-Atlantic States Per Party", 
-        y = "Total Received in Millions of $",
-        caption = str_wrap("This column plot represents the total funds recieved by all candidates in the Mid-Atlantic states. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) 
+        x = "Mid-Atlantic States", 
+        y = "Total Funds Received (Millions of Dollars)",
+        caption = str_wrap("This column plot represents the total funds received by all candidates in the Mid-Atlantic states. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) +
+   theme(plot.caption = element_text(hjust = 0.5))
  
  n_candidates <- campaign_info |>
    group_by(cand_st, cand_pty) |>
@@ -82,9 +83,10 @@ ggplot(n_candidates, aes(x = cand_st, y = n_candidates)) +
   theme_minimal() + 
   facet_wrap(~cand_pty) +
    labs(title = "FEC 20 Total House Candidates, Mid-Atlantic Division, 2019-2020 US Election Cycle", 
-        x = "Mid-Atlantic States Per Party", 
+        x = "Mid-Atlantic States", 
         y = "Number of Candidates",
-        caption = str_wrap("This column plot represents the number of candidates per state for each party. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) 
+        caption = str_wrap("This column plot represents the number of candidates per state for each party. The data is from the FEC20 package and was filtered to only House of Representative candidates, the Democratic and Republican parties, and the Middle Atlantic division consisting of New Jersey, New York, and Pennsylvania.")) +
+  theme(plot.caption = element_text(hjust = 0.5))
 ```
 
 ```{r analysis-2}
